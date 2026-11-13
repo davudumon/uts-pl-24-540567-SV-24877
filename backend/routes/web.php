@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\MetricsController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -15,6 +16,7 @@ Route::get('/health', HealthController::class)->withoutMiddleware([
     StartSession::class,
     VerifyCsrfToken::class,
 ]);
+Route::get('/metrics', MetricsController::class);
 Route::get('/', function () {
     return view('welcome');
 });

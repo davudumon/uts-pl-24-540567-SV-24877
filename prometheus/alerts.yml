@@ -1,0 +1,11 @@
+groups:
+  - name: service-health
+    rules:
+      - alert: MonitoredServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Layanan {{ $labels.job }} tidak aktif"
+          description: "Tindakan pertama: periksa status container dan log layanan {{ $labels.job }}."
