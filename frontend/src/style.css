@@ -45,6 +45,10 @@ input:focus { border-color: #17796d; box-shadow: 0 0 0 3px rgba(23, 121, 109, .1
 .book-info span { color: #718096; font-size: 13px; }
 .row-actions, .form-actions { display: flex; gap: 8px; }
 .icon-button { padding: 7px 9px; border: 0; border-radius: 7px; color: #17796d; background: #eef8f6; font-size: 12px; font-weight: 700; }
+.icon-button.favorite-button { color: #8a5717; background: #fff6e8; }
+.icon-button.favorite-button.active { color: #126257; background: #e6f4f1; }
+.icon-button:disabled { opacity: .55; cursor: not-allowed; }
+.favorite-count { white-space: nowrap; }
 .icon-button.danger { color: #c24141; background: #fff1f1; }
 .empty-state { padding: 35px; color: #718096; text-align: center; background: #fafbfc; border-radius: 12px; }
 .alert { max-width: 1200px; margin: 18px auto 0; padding: 12px 15px; border-radius: 9px; font-size: 13px; }

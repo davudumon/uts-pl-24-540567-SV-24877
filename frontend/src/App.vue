@@ -4,8 +4,10 @@ import api from './api'
 
 const token = ref(localStorage.getItem('auth_token'))
 const books = ref([])
+const favorites = ref([])
 const loading = ref(false)
 const saving = ref(false)
+const favoriteSavingBookId = ref(null)
 const errorMessage = ref('')
 const successMessage = ref('')
 const editingBook = ref(null)
@@ -53,6 +55,7 @@ async function logout() {
   localStorage.removeItem('auth_token')
   token.value = null
   books.value = []
+  favorites.value = []
   successMessage.value = 'Logout berhasil.'
 }
 
@@ -61,8 +64,12 @@ async function loadBooks() {
   clearMessages()
 
   try {
-    const response = await api.get('/books')
-    books.value = response.data.data
+    const [booksResponse, favoritesResponse] = await Promise.all([
+      api.get('/books'),
+      api.get('/favorites'),
+    ])
+    books.value = booksResponse.data.data
+    favorites.value = favoritesResponse.data.data
   } catch (error) {
     if (error.response?.status === 401) {
       localStorage.removeItem('auth_token')
@@ -129,6 +136,31 @@ async function deleteBook(book) {
   }
 }
 
+function isFavorite(book) {
+  return favorites.value.includes(book.id)
+}
+
+async function toggleFavorite(book) {
+  favoriteSavingBookId.value = book.id
+  clearMessages()
+
+  try {
+    if (isFavorite(book)) {
+      await api.delete(`/books/${book.id}/favorite`)
+      favorites.value = favorites.value.filter((id) => id !== book.id)
+      successMessage.value = 'Buku dihapus dari favorit.'
+    } else {
+      await api.post(`/books/${book.id}/favorite`)
+      favorites.value.push(book.id)
+      successMessage.value = 'Buku ditambahkan ke favorit.'
+    }
+  } catch (error) {
+    errorMessage.value = getErrorMessage(error)
+  } finally {
+    favoriteSavingBookId.value = null
+  }
+}
+
 onMounted(() => {
   if (isLoggedIn.value) loadBooks()
 })
@@ -173,6 +205,7 @@ onMounted(() => {
               <h2>Daftar buku</h2>
             </div>
             <span class="count-badge">{{ books.length }} buku</span>
+            <span class="count-badge favorite-count">{{ favorites.length }}/5 favorit</span>
           </div>
           <p v-if="loading" class="muted">Memuat data...</p>
           <div v-else-if="books.length === 0" class="empty-state">Belum ada buku.</div>
@@ -184,6 +217,15 @@ onMounted(() => {
                 <span>{{ book.author }} · {{ book.published_year }}</span>
               </div>
               <div class="row-actions">
+                <button
+                  class="icon-button favorite-button"
+                  :class="{ active: isFavorite(book) }"
+                  :disabled="favoriteSavingBookId !== null || (!isFavorite(book) && favorites.length >= 5)"
+                  :title="isFavorite(book) ? 'Hapus dari favorit' : 'Tambahkan ke favorit'"
+                  @click="toggleFavorite(book)"
+                >
+                  {{ isFavorite(book) ? 'Favorit ✓' : favorites.length >= 5 ? 'Batas tercapai' : 'Favorit' }}
+                </button>
                 <button class="icon-button" title="Ubah buku" @click="startEdit(book)">Ubah</button>
                 <button class="icon-button danger" title="Hapus buku" @click="deleteBook(book)">Hapus</button>
               </div>
