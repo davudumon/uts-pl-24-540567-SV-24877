@@ -1,0 +1,242 @@
+\documentclass[a4paper,oneside,11pt]{book}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{graphicx}
+\usepackage{titling}
+\usepackage{titlesec}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+
+\geometry{left=3cm,right=2cm,top=2cm,bottom=2cm}
+\onehalfspacing
+\graphicspath{{screenshots/}}
+
+\titleformat{\chapter}[hang]
+{\normalfont\huge\bfseries\centering}{\chaptertitlename\ \thechapter.}{1em}{}
+\AtBeginDocument{\renewcommand{\chaptername}{Bab}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  pdftitle={Laporan P11b Fitur Favorit Buku},
+  pdfauthor={Nawwaf Zayyan Musyafa}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+
+\definecolor{codebg}{RGB}{245,245,245}
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  showstringspaces=false,
+  columns=flexible
+}
+
+\newcommand{\screenshot}[2]{
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{screenshots/#1}{%
+      \includegraphics[width=0.9\textwidth]{#1}
+    }{%
+      \fbox{\parbox[c][5cm][c]{0.82\textwidth}{\centering
+        Tempatkan tangkapan layar\\
+        \texttt{screenshots/#1}}}
+    }
+    \caption{#2}
+  \end{figure}
+}
+
+\begin{document}
+
+\begin{titlingpage}
+\begin{center}
+\vspace*{2cm}
+{\Large\bfseries LAPORAN TUGAS P11b\par}
+{\Large\bfseries KONSTRUKSI DAN EVOLUSI PERANGKAT LUNAK\par}
+{\Large\bfseries FITUR FAVORIT BUKU\par}
+\vspace{1.2cm}
+\IfFileExists{lambang ugm.png}{%
+  \includegraphics[height=8cm]{lambang ugm.png}\par
+}{%
+  \fbox{\parbox[c][4cm][c]{5cm}{\centering
+  Unggah file\\
+  \texttt{lambang ugm.png}\\
+  ke project Overleaf\\
+  jika lambang institusi diperlukan}}
+  \par
+}
+\vfill
+{\large
+Disusun oleh:\par
+\textbf{Nawwaf Zayyan Musyafa}\par
+NIM: 24/540567/SV/24877\par
+Kelas: PL5BB\par
+\vspace{1cm}
+Program Studi Teknologi Rekayasa Perangkat Lunak\par
+Sekolah Vokasi\par
+Universitas Gadjah Mada\par
+Yogyakarta\par
+2026\par}
+\end{center}
+\end{titlingpage}
+
+\tableofcontents
+\newpage
+
+\chapter{Ringkasan Fitur}
+\section{Masalah dan Pengguna}
+Pengelola perpustakaan yang telah login perlu menandai buku pilihan secara
+pribadi, tanpa mengubah data katalog. Fitur Favorit Buku menyediakan penanda
+per pengguna pada daftar buku yang telah ada.
+
+\section{Aturan dan Batasan}
+Satu pengguna dapat memiliki paling banyak lima buku favorit. Buku keenam
+ditolak dengan HTTP \texttt{422}. Buku yang sudah menjadi favorit tidak dapat
+ditambahkan kembali (\texttt{409}); favorit dapat dihapus dan kemudian buku
+tersebut tidak lagi tercantum. Fitur ini tidak mencakup peminjaman, stok,
+rekomendasi otomatis, maupun favorit bersama.
+
+\section{Bentuk Data dan API}
+Tabel baru \texttt{favorites} menghubungkan \texttt{users} dan \texttt{books}.
+Kedua kolom foreign key wajib terisi dan dihapus secara cascade ketika data
+induk dihapus. Unique constraint gabungan \texttt{(user\_id, book\_id})
+mencegah pasangan favorit duplikat. Batas lima favorit ditegakkan API dalam
+transaksi.
+
+\begin{center}
+\begin{tabular}{p{6cm}p{3cm}p{4cm}}
+\toprule
+\textbf{Operasi} & \textbf{Sukses} & \textbf{Error utama}\\
+\midrule
+\texttt{GET /api/favorites} & 200 & 401\\
+\texttt{POST /api/books/\{book\}/favorite} & 201 & 401, 404, 409, 422\\
+\texttt{DELETE /api/books/\{book\}/favorite} & 204 & 401, 404, 422\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Spesifikasi detail tersimpan pada \texttt{openapi.yaml}; kebutuhan pada
+\texttt{PRD.md}; bentuk data pada \texttt{erd.md}.
+
+\chapter{Urutan Pengerjaan dan Test-First}
+Rencana berisi lima langkah dan judul commit disusun sesuai urutan langkah.
+Commit tes dibuat sebelum kode fitur. Tes batas maksimal lima favorit tidak
+diubah setelah dijalankan merah.
+
+\begin{center}
+\begin{longtable}{p{1cm}p{9cm}p{4cm}}
+\toprule
+\textbf{No.} & \textbf{Commit} & \textbf{Hash pendek}\\
+\midrule
+\endhead
+1 & \texttt{docs: define book favorites requirements and contract} & \texttt{b07661d}\\
+2 & \texttt{test: enforce five-favorite limit before implementation} & \texttt{708a307}\\
+3 & \texttt{feat: add per-user book favorites API} & \texttt{2318e00}\\
+4 & \texttt{feat: add favorites controls to book catalog} & \texttt{4e1a386}\\
+5 & \texttt{docs: add P11b report source and verification notes} & Lihat screenshot git log\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+Tes acceptance dijalankan dari folder \texttt{backend} dengan:
+
+\begin{lstlisting}
+php artisan test --filter=test_user_cannot_have_more_than_five_favorite_books
+\end{lstlisting}
+
+Sebelum implementasi, tes merah karena endpoint belum terdaftar: tes
+mengharapkan \texttt{201}, tetapi menerima \texttt{404}. Setelah implementasi,
+tes acceptance lulus dengan tujuh assertion. Seluruh suite juga lulus:
+\texttt{8 passed (24 assertions)}.
+
+\screenshot{tes-merah.png}
+  {Terminal pada commit tes (sebelum kode fitur): tes gagal karena menerima 404.}
+\screenshot{tes-hijau.png}
+  {Terminal setelah kode fitur: tes batas favorit lulus; tampilkan output
+  \texttt{8 passed (24 assertions)} dari suite penuh.}
+\screenshot{git-log.png}
+  {Git log memperlihatkan commit sesuai urutan di \texttt{plan.md}. Perintah:
+  \texttt{git --no-pager log --oneline -5}.}
+
+\chapter{Implementasi dan Pembuktian}
+\section{Database dan Aturan API}
+Migrasi \texttt{2026\_11\_29\_000000\_create\_favorites\_table.php}
+menambahkan dua foreign key dengan cascade dan unique constraint gabungan.
+API membaca identitas pengguna dari autentikasi Sanctum. Penambahan favorit
+mengunci baris pengguna dalam transaksi sebelum memeriksa duplikasi dan
+menghitung jumlah favorit; upaya keenam mengembalikan \texttt{422}.
+
+\section{Penggunaan dari Frontend}
+Aplikasi dijalankan dari root repository menggunakan:
+
+\begin{lstlisting}
+docker compose up -d --build
+\end{lstlisting}
+
+Pada sesi pengerjaan ini, perintah Compose belum berhasil diverifikasi karena
+Docker Desktop pada mesin pengerjaan melaporkan tidak dapat dijalankan.
+Sebelum mengumpulkan laporan, jalankan perintah tersebut pada laptop, pastikan
+container \texttt{db}, \texttt{backend}, dan \texttt{frontend} sehat, lalu
+ganti gambar placeholder di bawah dengan screenshot aktual. Jangan mengklaim
+fitur berjalan di Docker sebelum berhasil memverifikasinya.
+
+Buka \url{http://localhost:8080}, login dengan akun seed pengembangan, lalu
+klik tombol \textit{Favorit} pada baris buku. Label berubah menjadi
+\textit{Favorit} aktif dan penghitung bertambah. Setelah lima buku dipilih,
+buku lain menampilkan tombol nonaktif \textit{Batas tercapai}. Hapus salah
+satu favorit untuk memastikan tombol dapat digunakan kembali.
+
+\screenshot{fitur-favorit.png}
+  {Frontend setelah buku ditambahkan ke favorit; tampilkan label favorit aktif
+  dan penghitung, misalnya \texttt{1/5 favorit}.}
+\screenshot{batas-lima.png}
+  {Frontend dengan lima buku favorit; buku lain memperlihatkan tombol
+  \textit{Batas tercapai} dalam keadaan nonaktif.}
+
+\section{Usulan AI yang Ditolak}
+Usulan awal AI adalah membiarkan jumlah favorit tanpa batas dan memperlakukan
+permintaan penambahan ulang sebagai sukses idempoten. Usulan ini tidak dipakai:
+jumlah tanpa batas bertentangan dengan acceptance criteria yang dipilih, dan
+respons sukses untuk penambahan duplikat menyamarkan konflik pilihan pengguna.
+Sebagai gantinya, jumlah favorit dibatasi lima per pengguna, percobaan keenam
+menghasilkan \texttt{422}, dan duplikat menghasilkan \texttt{409}. Unique
+constraint pada basis data tetap menjadi perlindungan terakhir terhadap
+duplikasi.
+
+\chapter{Kesimpulan}
+Fitur Favorit Buku menambahkan penanda privat per pengguna pada katalog.
+Aturan bisnis batas lima dibuktikan oleh tes yang ditulis dan dikomit sebelum
+implementasi; constraint relasi ditegakkan oleh database, sementara frontend
+menampilkan status dan jumlah favorit. Urutan commit dapat dibandingkan
+langsung dengan \texttt{plan.md}.
+
+\chapter*{Lampiran}
+\addcontentsline{toc}{chapter}{Lampiran}
+\begin{itemize}
+  \item Repository:
+  \url{https://github.com/davudumon/uts-pl-24-540567-SV-24877}
+  \item Branch pengerjaan: \texttt{feature/book-favorites}
+  \item Dokumen kebutuhan: \texttt{PRD.md}
+  \item ERD: \texttt{erd.md}
+  \item Kontrak API: \texttt{openapi.yaml}
+  \item Rencana dan urutan commit: \texttt{plan.md}
+\end{itemize}
+
+\end{document}
