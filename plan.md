@@ -14,6 +14,7 @@ tidak terjadi.
 | 4. Tampilkan interaksi di katalog | Frontend menampilkan status/jumlah favorit, mendukung tambah/hapus, dan mencegah pilihan tambahan setelah batas tercapai. | `feat: add favorites controls to book catalog` |
 | 5. Verifikasi Docker dan siapkan laporan | Docker Compose dicoba dan hasil/blocker dicatat; hasil tes, urutan commit, dan sumber LaTeX laporan disimpan. | `docs: add P11b report source and verification notes` |
 | 6. Akuratkan catatan keputusan desain | Laporan menjelaskan penolakan pendekatan yang hanya membatasi favorit di frontend, dengan alasan aturan tetap harus ditegakkan server. | `docs: clarify rejected AI proposal in report` |
+| 7. Catat verifikasi ulang runtime | Hasil percobaan ulang dicatat: frontend dan database hidup, tetapi backend gagal karena PDO MySQL tidak tersedia sehingga alur UI belum terverifikasi. | `docs: record Docker backend verification blocker` |
 
 Jalankan tes merah dan hijau dari direktori `backend` dengan:
 

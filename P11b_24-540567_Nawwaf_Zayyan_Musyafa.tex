@@ -191,12 +191,15 @@ Aplikasi dijalankan dari root repository menggunakan:
 docker compose up -d --build
 \end{lstlisting}
 
-Pada sesi pengerjaan ini, perintah Compose belum berhasil diverifikasi karena
-Docker Desktop pada mesin pengerjaan melaporkan tidak dapat dijalankan.
-Sebelum mengumpulkan laporan, jalankan perintah tersebut pada laptop, pastikan
-container \texttt{db}, \texttt{backend}, dan \texttt{frontend} sehat, lalu
-ganti gambar placeholder di bawah dengan screenshot aktual. Jangan mengklaim
-fitur berjalan di Docker sebelum berhasil memverifikasinya.
+Compose berhasil memulai frontend dan database, tetapi verifikasi ulang
+menemukan backend berstatus \textit{unhealthy}. Log backend menunjukkan
+\texttt{could not find driver} untuk koneksi MySQL; pemeriksaan PHP di
+container mengonfirmasi ekstensi \texttt{pdo\_mysql} tidak tersedia. Login
+frontend menerima \texttt{502 Bad Gateway}, sehingga alur fitur belum terbukti
+berjalan melalui Docker. Sebelum mengumpulkan laporan, perbaiki/rebuild image
+backend agar ekstensi PDO MySQL tersedia, pastikan ketiga container sehat,
+lalu ganti gambar placeholder dengan screenshot aktual. Jangan mengklaim fitur
+berjalan di Docker sebelum berhasil memverifikasinya.
 
 Buka \url{http://localhost:8080}, login dengan akun seed pengembangan, lalu
 klik tombol \textit{Favorit} pada baris buku. Label berubah menjadi
