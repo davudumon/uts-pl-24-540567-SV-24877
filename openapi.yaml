@@ -1,0 +1,108 @@
+openapi: 3.0.3
+info:
+  title: Book Favorites API
+  version: 1.0.0
+  description: API favorit buku bagi pengguna perpustakaan yang telah login.
+servers:
+  - url: http://localhost/api
+security:
+  - bearerAuth: []
+paths:
+  /favorites:
+    get:
+      summary: Daftar ID buku favorit pengguna saat ini
+      responses:
+        "200":
+          description: Daftar favorit berhasil diambil.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: integer
+                      format: int64
+                example:
+                  data: [4, 9]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /books/{book}/favorite:
+    parameters:
+      - name: book
+        in: path
+        required: true
+        description: ID buku yang sudah terdaftar.
+        schema:
+          type: integer
+          format: int64
+    post:
+      summary: Tambahkan buku ke favorit
+      responses:
+        "201":
+          description: Buku berhasil ditambahkan ke favorit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+              example:
+                message: Buku ditambahkan ke favorit.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Buku tersebut sudah menjadi favorit pengguna.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "422":
+          description: Batas lima buku favorit telah tercapai.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+    delete:
+      summary: Hapus buku dari favorit
+      responses:
+        "204":
+          description: Favorit berhasil dihapus.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: Buku bukan favorit pengguna saat ini.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token
+  schemas:
+    Message:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+  responses:
+    Unauthorized:
+      description: Autentikasi diperlukan.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Message"
+    NotFound:
+      description: Buku tidak ditemukan.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Message"
