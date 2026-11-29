@@ -200,10 +200,14 @@ menemukan backend berstatus \textit{unhealthy}. Log backend menunjukkan
 \texttt{could not find driver} untuk koneksi MySQL; pemeriksaan PHP di
 container mengonfirmasi ekstensi \texttt{pdo\_mysql} tidak tersedia. Login
 frontend menerima \texttt{502 Bad Gateway}, sehingga alur fitur belum terbukti
-berjalan melalui Docker. Sebelum mengumpulkan laporan, perbaiki/rebuild image
-backend agar ekstensi PDO MySQL tersedia, pastikan ketiga container sehat,
-lalu ganti gambar placeholder dengan screenshot aktual. Jangan mengklaim fitur
-berjalan di Docker sebelum berhasil memverifikasinya.
+berjalan melalui Docker. Dockerfile backend sudah dipangkas agar hanya
+memasang \texttt{curl} yang dipakai health check selain membangun driver
+\texttt{pdo\_mysql}. Build berikutnya tertahan karena Docker Engine melaporkan
+filesystem read-only dan error I/O. Setelah Docker Desktop dipulihkan,
+jalankan \texttt{docker compose up -d --build}; pastikan
+\texttt{docker compose exec backend php -m} menampilkan \texttt{pdo\_mysql}
+dan ketiga container sehat. Baru setelah login dan alur favorit terbukti,
+ganti gambar placeholder dengan screenshot aktual.
 
 Buka \url{http://localhost:8080}, login dengan akun seed pengembangan, lalu
 klik tombol \textit{Favorit} pada baris buku. Label berubah menjadi

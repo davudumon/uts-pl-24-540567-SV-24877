@@ -17,6 +17,12 @@ Setelah enam langkah, satu commit tindak lanjut dokumentasi
 (`docs: record Docker backend verification blocker`) memperbarui laporan
 berdasarkan percobaan Docker tambahan. Ini bukan langkah implementasi baru.
 
+Tindak lanjut perbaikan runtime: Dockerfile backend hanya memasang utilitas
+`curl` yang diperlukan health check, tanpa `git` dan `unzip` yang tidak
+digunakan runtime. Driver `pdo_mysql` tetap dibangun agar API bisa terhubung
+ke MySQL. Perubahan ini adalah perbaikan blocker verifikasi Docker, bukan
+langkah fitur baru.
+
 Jalankan tes merah dan hijau dari direktori `backend` dengan:
 
 ```sh

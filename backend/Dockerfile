@@ -2,7 +2,7 @@ FROM php:8.2-cli-bookworm
 
 RUN docker-php-ext-install pdo_mysql \
     && apt-get update \
-    && apt-get install -y --no-install-recommends curl git unzip \
+    && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
