@@ -195,19 +195,16 @@ Aplikasi dijalankan dari root repository menggunakan:
 docker compose up -d --build
 \end{lstlisting}
 
-Compose berhasil memulai frontend dan database, tetapi verifikasi ulang
-menemukan backend berstatus \textit{unhealthy}. Log backend menunjukkan
-\texttt{could not find driver} untuk koneksi MySQL; pemeriksaan PHP di
-container mengonfirmasi ekstensi \texttt{pdo\_mysql} tidak tersedia. Login
-frontend menerima \texttt{502 Bad Gateway}, sehingga alur fitur belum terbukti
-berjalan melalui Docker. Dockerfile backend sudah dipangkas agar hanya
-memasang \texttt{curl} yang dipakai health check selain membangun driver
-\texttt{pdo\_mysql}. Build berikutnya tertahan karena Docker Engine melaporkan
-filesystem read-only dan error I/O. Setelah Docker Desktop dipulihkan,
-jalankan \texttt{docker compose up -d --build}; pastikan
-\texttt{docker compose exec backend php -m} menampilkan \texttt{pdo\_mysql}
-dan ketiga container sehat. Baru setelah login dan alur favorit terbukti,
-ganti gambar placeholder dengan screenshot aktual.
+Percobaan awal gagal karena ruang disk habis. Image PHP lokal
+\texttt{8.2-cli-bookworm} kemudian memiliki skrip build ekstensi berukuran
+nol byte; backend gagal dengan \texttt{could not find driver} dan login
+menerima \texttt{502}. Image PHP resmi ditarik ulang, lalu Dockerfile backend
+dipatok ke \texttt{php:8.2.35-cli-bookworm}, yang memiliki skrip build utuh.
+Setelah rebuild bersih, \texttt{pdo\_mysql} muncul di \texttt{php -m}, seluruh
+container aplikasi sehat, dan endpoint \texttt{/health} melaporkan database
+serta cache \texttt{ok}. Login frontend berhasil. Tampilan menunjukkan
+\texttt{5/5 favorit}; buku keenam tidak dapat ditambahkan dari frontend dan
+menampilkan tombol \textit{Batas tercapai} nonaktif.
 
 Buka \url{http://localhost:8080}, login dengan akun seed pengembangan, lalu
 klik tombol \textit{Favorit} pada baris buku. Label berubah menjadi
@@ -216,11 +213,10 @@ buku lain menampilkan tombol nonaktif \textit{Batas tercapai}. Hapus salah
 satu favorit untuk memastikan tombol dapat digunakan kembali.
 
 \screenshot{fitur-favorit.png}
-  {Frontend setelah buku ditambahkan ke favorit; tampilkan label favorit aktif
-  dan penghitung, misalnya \texttt{1/5 favorit}.}
+  {Frontend setelah login dengan label favorit aktif dan penghitung favorit.}
 \screenshot{batas-lima.png}
-  {Frontend dengan lima buku favorit; buku lain memperlihatkan tombol
-  \textit{Batas tercapai} dalam keadaan nonaktif.}
+  {Frontend dengan lima favorit dan buku keenam; tombol \textit{Batas tercapai}
+  pada buku keenam terlihat nonaktif.}
 
 \section{Usulan AI yang Ditolak}
 Usulan AI yang ditolak adalah menerapkan batas lima favorit hanya dengan
